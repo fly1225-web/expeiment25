@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>女士品茶 | 统计学假设检验经典案例 | 组合概率 C(8,4)=70</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9f3e0 0%, #e8dccc 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', '思源黑体', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* 主卡片 */
+        .tea-card {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+            padding: 28px 28px 36px;
+            transition: all 0.2s;
+            border: 1px solid #f0e2cf;
+            backdrop-filter: blur(2px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5a2b, #c27e3a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #b87a4b;
+            font-weight: 500;
+            border-bottom: 1px solid #ecd9bd;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 18px;
+            padding-bottom: 6px;
+        }
+
+        /* 茶杯展示区 */
+        .cups-container {
+            background: #fbf5e8;
+            border-radius: 60px;
+            padding: 24px 20px;
+            margin: 20px 0;
+            box-shadow: inset 0 0 0 2px #fff8e7, 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .cups-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .cup-card {
+            background: #ffffff;
+            border-radius: 32px;
+            width: 110px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+            border: 1px solid #f0dfc8;
+            cursor: pointer;
+        }
+
+        .cup-icon {
+            font-size: 3.8rem;
+            margin-bottom: 8px;
+            display: inline-block;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .cup-label {
+            font-weight: bold;
+            font-size: 0.8rem;
+            background: #f3e9dc;
+            border-radius: 40px;
+            padding: 4px 8px;
+            margin: 6px 0;
+            color: #7a4c2c;
+        }
+
+        .guess-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 6px;
+            padding: 4px;
+            border-radius: 28px;
+            background: #e9e0d1;
+            color: #6b4a2a;
+        }
+
+        .guess-correct {
+            background: #c7e2c2;
+            color: #2a5c2e;
+            box-shadow: 0 0 0 2px #8bc34a;
+        }
+
+        .real-badge {
+            font-size: 0.7rem;
+            margin-top: 4px;
+            color: #b87a4b;
+        }
+
+        /* 法官槌区域 */
+        .judge-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin: 15px 0 10px;
+        }
+
+        .gavel {
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .gavel-animate {
+            animation: gavelHit 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes gavelHit {
+            0% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(20deg) translateY(-8px); }
+            50% { transform: rotate(-10deg) translateY(2px); }
+            75% { transform: rotate(8deg) translateY(-2px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        .verdict {
+            background: #2c3e2f;
+            color: #ffefcf;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* 控制按钮 */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin: 20px 0 15px;
+        }
+
+        .btn {
+            background: #c28547;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.08s linear;
+            box-shadow: 0 4px 0 #7a4c2c;
+            font-family: inherit;
+        }
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #7a4c2c;
+        }
+        .btn-reset {
+            background: #6f8f9a;
+            box-shadow: 0 4px 0 #4d6a73;
+        }
+
+        /* 概率与假设检验面板 */
+        .stats-panel {
+            background: #f7efdf;
+            border-radius: 48px;
+            padding: 18px 24px;
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .probability-box {
+            background: #fff0e0;
+            border-radius: 36px;
+            padding: 10px 20px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .prob-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #c2472a;
+            font-family: monospace;
+        }
+
+        .hypothesis {
+            flex: 2;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #2e5c4e;
+            font-family: monospace;
+        }
+
+        .footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #a2825b;
+        }
+
+        @media (max-width: 760px) {
+            .cup-card { width: 85px; padding: 8px 4px; }
+            .cup-icon { font-size: 2.5rem; }
+            .stats-panel { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="tea-card">
+    <h1>🍵 女士品茶 · 统计学传奇</h1>
+    <div style="text-align: center;"><span class="sub">费希尔精确检验 | 随机打乱8杯茶，全部猜对概率 = 1 / C(8,4) = 1/70 ≈ 0.0143</span></div>
+
+    <!-- 茶杯网格 -->
+    <div class="cups-container">
+        <div class="cups-grid" id="cupsGrid">
+            <!-- 8个杯子将由js动态生成 -->
+        </div>
+        <div class="judge-area">
+            <div class="gavel" id="gavelIcon">🔨</div>
+            <div class="verdict" id="verdictText">⚖️ 等待奇迹</div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn" id="miracleBtn">✨ 演示奇迹瞬间 ✨</button>
+        <button class="btn btn-reset" id="reshuffleBtn">🎲 随机打乱真实顺序</button>
+        <button class="btn btn-reset" id="resetGuessBtn">🔄 重置猜测</button>
+    </div>
+
+    <div class="stats-panel">
+        <div class="probability-box">
+            <div>🎲 全部猜对的概率</div>
+            <div class="prob-number" id="probDisplay">1 / C<sup>4</sup><sub>8</sub></div>
+            <div style="font-size:0.7rem;">= 1 / 70 ≈ 0.0143 ( < 5% )</div>
+        </div>
+        <div class="hypothesis">
+            <strong>📐 假设检验逻辑</strong><br>
+            H₀ (原假设) : 女士随机猜测，无辨别能力 → 全部猜对概率仅为 1 / C(8,4) = 1/70 ≈ 0.0143<br>
+            H₁ (备择假设) : 女士有辨别能力<br>
+            💡 当小概率事件 (p < 0.05) 发生时，我们有充分理由 <strong>拒绝原假设</strong>，认为女士确实能区分“茶先加”与“奶先加”。
+        </div>
+    </div>
+    <div class="footer">
+        🧪 故事背景：20世纪20年代，一位女士声称能分辨先加茶还是先加奶。统计学家费希尔设计了8杯茶(4杯茶+4杯奶随机排序)，女士全部答对。概率1/70，推翻“随机猜测”假设。
+    </div>
+</div>
+
+<script>
+    (function() {
+        // 定义两种类型: "tea" = 先加茶, "milk" = 先加奶
+        const TEA = "tea";
+        const MILK = "milk";
+        
+        // 真实顺序数组 (初始随机: 4茶4奶)
+        let realOrder = [];
+        // 女士猜测顺序数组 (初始为空，等待演示)
+        let guessOrder = [];
+        
+        // 是否已经展示奇迹结果 (全部猜对)
+        let miracleShown = false;
+        
+        // DOM 元素
+        const cupsGrid = document.getElementById('cupsGrid');
+        const gavelIcon = document.getElementById('gavelIcon');
+        const verdictText = document.getElementById('verdictText');
+        const miracleBtn = document.getElementById('miracleBtn');
+        const reshuffleBtn = document.getElementById('reshuffleBtn');
+        const resetGuessBtn = document.getElementById('resetGuessBtn');
+        const probDisplay = document.getElementById('probDisplay');
+        
+        // 生成随机真实顺序 (4个TEA, 4个MILK)
+        function generateRandomRealOrder() {
+            let arr = [];
+            for (let i = 0; i < 4; i++) arr.push(TEA);
+            for (let i = 0; i < 4; i++) arr.push(MILK);
+            // Fisher-Yates 随机打乱
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        
+        // 重置女士猜测 (全部未猜)
+        function resetGuess() {
+            guessOrder = [];
+            miracleShown = false;
+            verdictText.innerHTML = "⚖️ 等待奇迹";
+            gavelIcon.classList.remove('gavel-animate');
+            renderCups();
+        }
+        
+        // 显示所有杯子 (真实顺序 + 猜测状态)
+        function renderCups() {
+            cupsGrid.innerHTML = '';
+            for (let i = 0; i < realOrder.length; i++) {
+                const realType = realOrder[i];
+                const guessedType = (i < guessOrder.length) ? guessOrder[i] : null;
+                const isCorrect = (guessedType !== null && guessedType === realType);
+                
+                const cupDiv = document.createElement('div');
+                cupDiv.className = 'cup-card';
+                
+                // 茶杯图标 (根据真实类型显示不同液体颜色)
+                let iconHtml = '';
+                if (realType === TEA) {
+                    iconHtml = '🫖';
+                } else {
+                    iconHtml = '🥛';
+                }
+                cupDiv.innerHTML = `
+                    <div class="cup-icon">${iconHtml}</div>
+                    <div class="cup-label">真实: ${realType === TEA ? '茶先加' : '奶先加'}</div>
+                    <div class="guess-badge ${isCorrect ? 'guess-correct' : ''}">
+                        ${guessedType ? (guessedType === TEA ? '👩‍⚖️ 猜：茶' : '👩‍⚖️ 猜：奶') : '❓ 未猜测'}
+                    </div>
+                    ${guessedType && isCorrect ? '<div style="color:#5c9e3a;font-size:12px;">✓ 正确</div>' : ''}
+                    ${guessedType && !isCorrect ? '<div style="color:#c25e2e;font-size:12px;">✗ 错误</div>' : ''}
+                `;
+                cupsGrid.appendChild(cupDiv);
+            }
+            
+            // 检查是否已经全部猜对并且猜满8个
+            if (guessOrder.length === 8 && !miracleShown) {
+                let allCorrect = true;
+                for (let i = 0; i < 8; i++) {
+                    if (guessOrder[i] !== realOrder[i]) {
+                        allCorrect = false;
+                        break;
+                    }
+                }
+                if (allCorrect) {
+                    miracleShown = true;
+                    verdictText.innerHTML = "🔨 拒绝原假设！女士确有辨别能力 🎉";
+                    triggerGavelAnimation();
+                    // 将概率显示高亮
+                    probDisplay.style.animation = 'none';
+                    probDisplay.offsetHeight;
+                    probDisplay.style.animation = 'glow 0.8s ease';
+                } else {
+                    if (guessOrder.length === 8 && !miracleShown) {
+                        verdictText.innerHTML = "❌ 猜测结果不符，无法拒绝原假设";
+                    }
+                }
+            } else if (guessOrder.length === 8 && miracleShown) {
+                verdictText.innerHTML = "🔨 拒绝原假设！女士确有辨别能力 🎉";
+            }
+        }
+        
+        // 法官槌动画 + 震动效果
+        function triggerGavelAnimation() {
+            gavelIcon.classList.remove('gavel-animate');
+            void gavelIcon.offsetWidth;
+            gavelIcon.classList.add('gavel-animate');
+            setTimeout(() => {
+                gavelIcon.classList.remove('gavel-animate');
+            }, 500);
+            verdictText.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                verdictText.style.transform = '';
+            }, 200);
+        }
+        
+        // 奇迹演示: 女士一次性全部猜中真实顺序
+        function performMiracle() {
+            if (realOrder.length === 0) return;
+            guessOrder = [...realOrder];
+            miracleShown = true;
+            verdictText.innerHTML = "🔨 拒绝原假设！女士确有辨别能力 🎉";
+            triggerGavelAnimation();
+            renderCups();
+            probDisplay.style.animation = 'none';
+            probDisplay.offsetHeight;
+            probDisplay.style.animation = 'glow 0.8s ease';
+        }
+        
+        // 随机打乱真实顺序 (同时重置猜测)
+        function reshuffleReal() {
+            realOrder = generateRandomRealOrder();
+            guessOrder = [];
+            miracleShown = false;
+            verdictText.innerHTML = "⚖️ 等待奇迹";
+            gavelIcon.classList.remove('gavel-animate');
+            renderCups();
+        }
+        
+        // 重置猜测
+        function resetGuessOnly() {
+            if (miracleShown) {
+                guessOrder = [];
+                miracleShown = false;
+                verdictText.innerHTML = "⚖️ 等待奇迹";
+            } else {
+                guessOrder = [];
+                verdictText.innerHTML = "⚖️ 等待奇迹";
+            }
+            renderCups();
+        }
+        
+        // 添加动态样式 (概率高亮)
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes glow {
+                0% { text-shadow: 0 0 0px #f5a623; color: #c2472a; }
+                50% { text-shadow: 0 0 8px #f5a623; color: #e67e22; }
+                100% { text-shadow: 0 0 0px #f5a623; color: #c2472a; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 允许用户手动猜测每个杯子 (点击交互)
+        function guessAtIndex(index, guessType) {
+            if (miracleShown) {
+                alert('✨ 奇迹已经发生！已拒绝原假设。点击“重置猜测”可重新体验。');
+                return;
+            }
+            while (guessOrder.length <= index) {
+                guessOrder.push(null);
+            }
+            guessOrder[index] = guessType;
+            renderCups();
+        }
+        
+        // 绑定点击猜杯事件
+        function bindCupClickEvents() {
+            const cupElements = document.querySelectorAll('.cup-card');
+            cupElements.forEach((cup, idx) => {
+                cup.style.cursor = 'pointer';
+                cup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (miracleShown) {
+                        alert('✨ 奇迹已经发生！点击“重置猜测”可重新体验。');
+                        return;
+                    }
+                    const choice = confirm(`女士认为第${idx+1}杯是先加茶还是先加奶？\n确定 = 茶先加，取消 = 奶先加`);
+                    const guessType = choice ? TEA : MILK;
+                    guessAtIndex(idx, guessType);
+                });
+            });
+        }
+        
+        // 覆盖渲染函数以绑定点击
+        const originalRender = renderCups;
+        window.renderCups = function() {
+            originalRender();
+            bindCupClickEvents();
+        };
+        renderCups = function() {
+            originalRender();
+            bindCupClickEvents();
+        };
+        
+        // 初始化
+        function init() {
+            realOrder = generateRandomRealOrder();
+            guessOrder = [];
+            miracleShown = false;
+            verdictText.innerHTML = "⚖️ 等待奇迹";
+            renderCups();
+            
+            miracleBtn.addEventListener('click', performMiracle);
+            reshuffleBtn.addEventListener('click', reshuffleReal);
+            resetGuessBtn.addEventListener('click', resetGuessOnly);
+            gavelIcon.addEventListener('click', () => triggerGavelAnimation());
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
